@@ -1,0 +1,68 @@
+:root { --primary:#2e7d32; --primary-light:#4caf50; --primary-bg:#e8f5e9; --bg:#f1f8f1; }
+* { box-sizing:border-box; }
+body { background:var(--bg); font-family:'Segoe UI',sans-serif; margin:0; }
+.navbar-green { background:var(--primary); }
+.navbar-green .navbar-brand { color:#fff; font-weight:700; font-size:1.4rem; }
+.navbar-green .nav-link { color:rgba(255,255,255,.85)!important; }
+.progress-steps { background:#fff; border-bottom:1px solid #ddd; padding:16px 0; }
+.step { text-align:center; flex:1; }
+.step-circle { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 4px; font-weight:700; font-size:.85rem; }
+.step.active .step-circle { background:var(--primary); color:#fff; }
+.step.done .step-circle   { background:var(--primary-light); color:#fff; }
+.step.inactive .step-circle { background:#e0e0e0; color:#777; }
+.step-label { font-size:.75rem; color:#666; }
+.step.active .step-label { color:var(--primary); font-weight:600; }
+.step-line { height:3px; background:#e0e0e0; flex:1; margin-top:18px; }
+.step-line.done { background:var(--primary-light); }
+.panel { background:#fff; border-radius:14px; box-shadow:0 2px 14px rgba(0,0,0,.08); overflow:hidden; margin-bottom:24px; }
+.panel-header { background:var(--primary); color:#fff; padding:14px 22px; font-weight:600; }
+.panel-body { padding:22px; }
+.credit-card { height:180px; border-radius:16px; padding:20px; color:#fff; position:relative; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.2); transition:transform .2s; }
+.credit-card:hover { transform:translateY(-4px); }
+.card-visa { background:linear-gradient(135deg,#1a237e,#3949ab); }
+.card-mc   { background:linear-gradient(135deg,#880e4f,#e91e63); }
+.card-amex { background:linear-gradient(135deg,#004d40,#00897b); }
+.card-bg-icon { position:absolute; right:-15px; bottom:-15px; font-size:7rem; opacity:.1; }
+.card-chip { width:36px; height:28px; border-radius:5px; background:linear-gradient(135deg,#f0c040,#c8960c); margin-bottom:12px; }
+.card-number { font-family:monospace; font-size:1.05rem; letter-spacing:3px; }
+.card-info { display:flex; justify-content:space-between; margin-top:10px; font-size:.8rem; opacity:.9; }
+.card-type-pill { position:absolute; top:14px; right:14px; font-size:.68rem; font-weight:700; padding:3px 10px; border-radius:20px; background:rgba(255,255,255,.22); }
+.badge-visa { background:#1a1f71!important; }
+.badge-mc   { background:#c62828!important; }
+.badge-amex { background:#01579b!important; }
+.card-badge { font-size:.7rem; padding:3px 10px; border-radius:20px; font-weight:700; }
+.saved-tile { border:2px solid #e0e0e0; border-radius:12px; padding:14px; cursor:pointer; transition:all .18s; background:#fff; margin-bottom:10px; }
+.saved-tile:hover { border-color:var(--primary-light); background:#f1f8f1; }
+.saved-tile.selected { border-color:var(--primary); background:var(--primary-bg); }
+.card-chip-sm { width:30px; height:22px; border-radius:4px; background:linear-gradient(135deg,#f0c040,#d4a000); }
+.totals-box { background:var(--primary-bg); border-radius:12px; padding:18px 20px; }
+.total-row { font-size:1.2rem; font-weight:700; color:var(--primary); }
+.card-preview { height:185px; border-radius:18px; padding:22px; color:#fff; position:relative; overflow:hidden; background:linear-gradient(135deg,#1b5e20,#4caf50); box-shadow:0 8px 24px rgba(0,0,0,.2); margin-bottom:20px; }
+.card-preview.mc   { background:linear-gradient(135deg,#880e4f,#e91e63); }
+.card-preview.amex { background:linear-gradient(135deg,#004d40,#00897b); }
+.preview-number { font-family:monospace; font-size:1.2rem; letter-spacing:4px; margin-top:28px; }
+.preview-footer { display:flex; justify-content:space-between; margin-top:12px; font-size:.82rem; opacity:.88; }
+.preview-logo { position:absolute; top:16px; right:18px; font-size:1.6rem; opacity:.8; }
+.preview-watermark { position:absolute; right:-18px; bottom:-18px; font-size:8rem; opacity:.08; }
+.btn-green { background:var(--primary); color:#fff; border:none; border-radius:30px; padding:11px 32px; font-weight:600; transition:all .2s; cursor:pointer; display:inline-block; text-decoration:none; }
+.btn-green:hover { background:var(--primary-light); color:#fff; transform:translateY(-1px); }
+.btn-outline-green { border:2px solid var(--primary); color:var(--primary); border-radius:30px; padding:9px 28px; font-weight:500; background:transparent; cursor:pointer; transition:all .2s; display:inline-block; text-decoration:none; }
+.btn-outline-green:hover { background:var(--primary); color:#fff; }
+.status-success { background:#e8f5e9; color:#2e7d32; border-radius:20px; padding:3px 12px; font-weight:700; font-size:.82rem; }
+.status-failed  { background:#ffebee; color:#c62828; border-radius:20px; padding:3px 12px; font-weight:700; font-size:.82rem; }
+.page-header { background:linear-gradient(135deg,var(--primary),#43a047); color:#fff; padding:32px 0 26px; }
+.page-header h2 { font-weight:700; margin:0; }
+.receipt-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f5f5f5; }
+.receipt-row:last-child { border-bottom:none; }
+.receipt-label { color:#777; font-size:.88rem; }
+.receipt-value { font-weight:600; }
+.receipt-total { font-size:1.15rem; font-weight:700; color:var(--primary); }
+.success-hero { background:linear-gradient(135deg,var(--primary),#43a047); text-align:center; padding:44px 20px; color:#fff; }
+.success-hero .check-circle { width:76px; height:76px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:2rem; animation:popIn .5s ease; }
+@keyframes popIn { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+.timeline { padding-left:28px; position:relative; }
+.timeline::before { content:''; position:absolute; left:8px; top:8px; bottom:8px; width:2px; background:#c8e6c9; }
+.tl-item { position:relative; margin-bottom:18px; }
+.tl-dot  { position:absolute; left:-28px; top:3px; width:18px; height:18px; border-radius:50%; background:#c8e6c9; display:flex; align-items:center; justify-content:center; font-size:.6rem; color:#fff; }
+.tl-item.done .tl-dot { background:var(--primary); }
+.table th { background:var(--primary-bg); color:var(--primary); font-weight:600; }

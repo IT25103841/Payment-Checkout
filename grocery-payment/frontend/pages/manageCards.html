@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cards | FreshMart </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-green navbar-expand-lg px-4">
+    <a class="navbar-brand" href="checkout.html"><i class="bi bi-basket3-fill me-2"></i>FreshMart</a>
+    <div class="ms-auto">
+        <a href="checkout.html" class="nav-link"><i class="bi bi-arrow-left me-1"></i>Back to Checkout</a>
+    </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header mb-4">
+    <div class="container">
+        <h2><i class="bi bi-credit-card-2-front me-2"></i>My Payment Cards</h2>
+        <p class="mb-0 opacity-75">Manage your saved Visa, MasterCard &amp; Amex cards</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div id="alertBox"></div>
+    <div class="row g-4">
+
+        <!-- CARD LIST -->
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-wallet2 me-2"></i>Saved Cards <span class="badge bg-white text-success ms-2" id="cardCount">0</span></span>
+                    <button class="btn btn-sm btn-light rounded-pill" onclick="loadCards()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </button>
+                </div>
+                <div class="panel-body">
+                    <div id="cardGrid" class="row g-3">
+                        <div class="col-12 text-center text-muted py-4">
+                            <div class="spinner-border text-success"></div><br>Loading cards...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADD / EDIT FORM -->
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-header" id="formHeader">
+                    <i class="bi bi-plus-circle me-2"></i>Add New Card
+                </div>
+                <div class="panel-body">
+
+                    <input type="hidden" id="editCardId">
+
+                    <!-- Card Type -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Card Type <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="fCardType" id="fVisa" value="VISA" checked>
+                                <label class="form-check-label" for="fVisa"><span class="badge badge-visa card-badge text-white">VISA</span></label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="fCardType" id="fMC" value="MASTERCARD">
+                                <label class="form-check-label" for="fMC"><span class="badge badge-mc card-badge text-white">MASTERCARD</span></label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="fCardType" id="fAmex" value="AMEX">
+                                <label class="form-check-label" for="fAmex"><span class="badge badge-amex card-badge text-white">AMEX</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Card Holder Name <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="fHolder" placeholder="As printed on card" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Card Number <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-credit-card"></i></span>
+                            <input type="text" class="form-control" id="fNumber" placeholder="16-digit number" maxlength="19" oninput="fmtCard(this)" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Expiry Month</label>
+                            <select class="form-select" id="fMonth">
+                                <option value="">Month</option>
+                                <option>01</option><option>02</option><option>03</option><option>04</option>
+                                <option>05</option><option>06</option><option>07</option><option>08</option>
+                                <option>09</option><option>10</option><option>11</option><option>12</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Expiry Year</label>
+                            <select class="form-select" id="fYear">
+                                <option value="">Year</option>
+                                <option>25</option><option>26</option><option>27</option><option>28</option>
+                                <option>29</option><option>30</option><option>31</option><option>32</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">CVV <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                            <input type="password" class="form-control" id="fCvv" placeholder="3 or 4 digits" maxlength="4" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn-green w-100" id="submitBtn" onclick="submitCard()">
+                            <i class="bi bi-plus-circle me-1"></i>Add Card
+                        </button>
+                        <button class="btn-outline-green w-100" id="cancelBtn" onclick="resetForm()" style="display:none;">
+                            <i class="bi bi-x me-1"></i>Cancel Edit
+                        </button>
+                    </div>
+
+                    <!-- Help box -->
+                    <div class="mt-4 p-3 rounded" style="background:#f5f5f5;font-size:.78rem;color:#666;">
+                        <strong class="text-success">Accepted Cards:</strong><br>
+                        🔵 Visa — starts with 4, 16 digits<br>
+                        🔴 MasterCard — starts with 51–55, 16 digits<br>
+                        🟦 Amex — starts with 34/37, 15 digits, 4-digit CVV
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background:var(--primary);color:#fff;">
+                <h5 class="modal-title"><i class="bi bi-trash me-2"></i>Remove Card</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="bi bi-credit-card display-4 text-danger d-block mb-3"></i>
+                <p>Are you sure you want to remove card<br><strong id="deleteCardNum"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger rounded-pill" id="confirmDeleteBtn">Remove Card</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script>
+    let allCards  = [];
+    let deleteId  = null;
+    let isEditing = false;
+
+    window.onload = () => loadCards();
+
+    async function loadCards() {
+        try {
+            allCards = await CardAPI.getAll();
+            renderCards(allCards);
+            document.getElementById("cardCount").textContent = allCards.length;
+        } catch (e) {
+            document.getElementById("cardGrid").innerHTML =
+                `<div class="col-12"><div class="alert alert-warning"><i class="bi bi-wifi-off me-2"></i>Cannot reach backend. Make sure Spring Boot is running on port 8080.</div></div>`;
+        }
+    }
+
+    function renderCards(cards) {
+        const grid = document.getElementById("cardGrid");
+        if (!cards.length) {
+            grid.innerHTML = `<div class="col-12 text-center text-muted py-4"><i class="bi bi-credit-card-2-front display-4 d-block mb-2"></i>No cards saved yet.<br><small>Add one using the form.</small></div>`;
+            return;
+        }
+        grid.innerHTML = cards.map(card => `
+            <div class="col-md-6 col-lg-12 col-xl-6">
+                <div class="credit-card ${getCardColorClass(card.cardType)}">
+                    <div class="card-type-pill">${card.cardType}</div>
+                    <div class="card-bg-icon"><i class="bi bi-credit-card-fill"></i></div>
+                    <div class="card-chip"></div>
+                    <div class="card-number">${card.maskedCardNumber}</div>
+                    <div class="card-info">
+                        <div><small style="opacity:.7">CARD HOLDER</small><br><strong>${card.cardHolderName}</strong></div>
+                        <div class="text-end"><small style="opacity:.7">EXPIRES</small><br><strong>${card.expiryDate}</strong></div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill flex-grow-1" onclick="editCard('${card.cardId}')">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger rounded-pill flex-grow-1" onclick="confirmDelete('${card.cardId}','${card.maskedCardNumber}')">
+                        <i class="bi bi-trash me-1"></i>Remove
+                    </button>
+                </div>
+            </div>`).join("");
+    }
+
+    // ---- EDIT ----
+    function editCard(cardId) {
+        const card = allCards.find(c => c.cardId === cardId);
+        if (!card) return;
+
+        isEditing = true;
+        document.getElementById("editCardId").value = cardId;
+        document.getElementById("fHolder").value    = card.cardHolderName;
+        document.getElementById("fNumber").value    = card.cardNumber;
+        document.getElementById("fMonth").value     = card.expiryMonth;
+        document.getElementById("fYear").value      = card.expiryYear;
+        document.getElementById("fCvv").value       = card.cvv;
+
+        // Set card type radio
+        document.querySelectorAll("input[name=fCardType]").forEach(r => {
+            r.checked = r.value === card.cardType;
+        });
+
+        document.getElementById("formHeader").innerHTML = `<i class="bi bi-pencil-square me-2"></i>Edit Card`;
+        document.getElementById("submitBtn").innerHTML  = `<i class="bi bi-floppy me-1"></i>Update Card`;
+        document.getElementById("cancelBtn").style.display = "block";
+        document.querySelector(".col-lg-4").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // ---- CREATE / UPDATE ----
+    async function submitCard() {
+        const type   = document.querySelector("input[name=fCardType]:checked")?.value;
+        const holder = document.getElementById("fHolder").value.trim();
+        const number = document.getElementById("fNumber").value.replace(/\s/g,"");
+        const month  = document.getElementById("fMonth").value;
+        const year   = document.getElementById("fYear").value;
+        const cvv    = document.getElementById("fCvv").value.trim();
+
+        if (!holder || !number || !month || !year || !cvv) {
+            showAlert('<i class="bi bi-exclamation-triangle me-1"></i>Please fill in all fields.', "warning");
+            return;
+        }
+
+        const cardData = { cardType: type, cardHolderName: holder, cardNumber: number, expiryMonth: month, expiryYear: year, cvv };
+
+        try {
+            let res;
+            if (isEditing) {
+                const editId = document.getElementById("editCardId").value;
+                res = await CardAPI.update(editId, { ...cardData, cardId: editId });
+            } else {
+                res = await CardAPI.add(cardData);
+            }
+
+            if (res.success) {
+                showAlert(`<i class="bi bi-check-circle me-1"></i>${res.message}`, "success");
+                resetForm();
+                await loadCards();
+            } else {
+                showAlert(`<i class="bi bi-x-circle me-1"></i>${res.message}`, "danger");
+            }
+        } catch (e) {
+            showAlert('<i class="bi bi-wifi-off me-1"></i>Cannot connect to backend.', "danger");
+        }
+    }
+
+    // ---- DELETE ----
+    function confirmDelete(cardId, maskedNum) {
+        deleteId = cardId;
+        document.getElementById("deleteCardNum").textContent = maskedNum;
+        new bootstrap.Modal(document.getElementById("deleteModal")).show();
+        document.getElementById("confirmDeleteBtn").onclick = async () => {
+            try {
+                const res = await CardAPI.delete(deleteId);
+                bootstrap.Modal.getInstance(document.getElementById("deleteModal")).hide();
+                if (res.success) {
+                    showAlert('<i class="bi bi-check-circle me-1"></i>Card removed successfully.', "success");
+                    await loadCards();
+                } else {
+                    showAlert('<i class="bi bi-x-circle me-1"></i>' + res.message, "danger");
+                }
+            } catch (e) {
+                showAlert('<i class="bi bi-wifi-off me-1"></i>Cannot connect to backend.', "danger");
+            }
+        };
+    }
+
+    function resetForm() {
+        isEditing = false;
+        document.getElementById("editCardId").value        = "";
+        document.getElementById("fHolder").value           = "";
+        document.getElementById("fNumber").value           = "";
+        document.getElementById("fMonth").value            = "";
+        document.getElementById("fYear").value             = "";
+        document.getElementById("fCvv").value              = "";
+        document.getElementById("fVisa").checked           = true;
+        document.getElementById("formHeader").innerHTML    = `<i class="bi bi-plus-circle me-2"></i>Add New Card`;
+        document.getElementById("submitBtn").innerHTML     = `<i class="bi bi-plus-circle me-1"></i>Add Card`;
+        document.getElementById("cancelBtn").style.display = "none";
+    }
+
+    function fmtCard(input) {
+        let v = input.value.replace(/\D/g,"").substring(0,16);
+        input.value = v.match(/.{1,4}/g)?.join(" ") || v;
+    }
+</script>
+</body>
+</html>

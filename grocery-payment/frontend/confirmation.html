@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | FreshMart Grocery</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero-success { background:linear-gradient(135deg,#2e7d32,#43a047); color:#fff; text-align:center; padding:48px 20px; }
+        .hero-failed  { background:linear-gradient(135deg,#b71c1c,#ef5350); color:#fff; text-align:center; padding:48px 20px; }
+        .checkmark {
+            width:80px; height:80px; border-radius:50%;
+            background:rgba(255,255,255,0.2); display:flex;
+            align-items:center; justify-content:center;
+            font-size:2rem; margin:0 auto 18px;
+            animation:pop 0.5s ease;
+        }
+        @keyframes pop { 0%{transform:scale(0);opacity:0;} 70%{transform:scale(1.15);} 100%{transform:scale(1);opacity:1;} }
+        .hero-success h2 { font-size:2rem; font-weight:800; margin-bottom:6px; }
+        .order-code { background:rgba(255,255,255,0.2); border-radius:30px; display:inline-block; padding:6px 22px; font-family:monospace; font-size:1.1rem; letter-spacing:2px; margin-top:8px; }
+
+        .receipt-panel { background:#fff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.1); overflow:hidden; }
+        .receipt-panel .r-header { background:var(--primary); color:#fff; padding:16px 24px; font-weight:700; font-size:1rem; }
+        .receipt-panel .r-body   { padding:24px; }
+        .r-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f0f0f0; font-size:0.92rem; }
+        .r-row:last-child { border-bottom:none; }
+        .r-label { color:#777; }
+        .r-value { font-weight:600; }
+        .r-total { font-size:1.15rem; color:var(--primary); font-weight:700; }
+
+        .timeline { position:relative; padding-left:28px; }
+        .timeline::before { content:''; position:absolute; left:8px; top:6px; bottom:6px; width:2px; background:#c8e6c9; }
+        .tl-item { position:relative; margin-bottom:18px; }
+        .tl-dot { position:absolute; left:-28px; top:3px; width:18px; height:18px; border-radius:50%; background:#a5d6a7; display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#fff; }
+        .tl-item.done .tl-dot { background:var(--primary); }
+        .tl-title { font-weight:600; font-size:0.92rem; }
+        .tl-sub   { font-size:0.8rem; color:#999; margin-top:2px; }
+
+        @media print {
+            .navbar,.steps,.no-print { display:none!important; }
+            .receipt-panel { box-shadow:none!important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar no-print">
+    <a href="checkout.html" class="navbar-brand"><i class="fa-solid fa-basket-shopping"></i> FreshMart <span>Grocery</span></a>
+</nav>
+
+<!-- STEPS -->
+<div class="steps no-print">
+    <div class="step done"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Cart</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Checkout</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Payment</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Confirmed</div></div>
+</div>
+
+<!-- HERO (filled by JS) -->
+<div id="heroSection"></div>
+
+<!-- MAIN -->
+<div class="container page-content">
+    <div class="row" id="mainContent" style="display:none;">
+
+        <!-- RECEIPT -->
+        <div class="col-7">
+            <div class="receipt-panel">
+                <div class="r-header"><i class="fa-solid fa-receipt"></i> Payment Receipt</div>
+                <div class="r-body" id="receiptBody"></div>
+            </div>
+            <div class="row no-print" style="margin-top:16px;gap:12px;" id="actionBtns"></div>
+        </div>
+
+        <!-- TIMELINE -->
+        <div class="col-5 no-print" id="sidePanel"></div>
+
+    </div>
+    <div id="noData" style="text-align:center;padding:60px 20px;color:#aaa;display:none;">
+        <i class="fa-solid fa-circle-exclamation fa-3x" style="display:block;margin-bottom:14px;"></i>
+        No payment data found.<br>
+        <a href="checkout.html" class="btn btn-primary" style="margin-top:16px;display:inline-flex;">Go to Checkout</a>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        const raw = sessionStorage.getItem('receipt');
+        if (!raw) { document.getElementById('noData').style.display = 'block'; return; }
+
+        const data    = JSON.parse(raw);
+        const receipt = data.receipt;
+        const success = data.success;
+
+        // ---- Hero Section ----
+        const hero = document.getElementById('heroSection');
+        if (success) {
+            hero.innerHTML = `
+                <div class="hero-success">
+                    <div class="checkmark"><i class="fa-solid fa-check"></i></div>
+                    <h2>Payment Successful! 🎉</h2>
+                    <p style="opacity:.85;margin-bottom:4px;">Your groceries are being prepared.</p>
+                    <div class="order-code">${receipt.orderId}</div>
+                </div>`;
+        } else {
+            hero.innerHTML = `
+                <div class="hero-failed">
+                    <div class="checkmark"><i class="fa-solid fa-xmark"></i></div>
+                    <h2>Payment Failed</h2>
+                    <p style="opacity:.85;">We could not process your payment. Please try again.</p>
+                    <div class="order-code">${receipt.orderId}</div>
+                </div>`;
+        }
+
+        // ---- Receipt ----
+        const badge = success
+            ? `<span class="badge badge-success"><i class="fa-solid fa-check-circle"></i> SUCCESS</span>`
+            : `<span class="badge badge-failed"><i class="fa-solid fa-x-circle"></i> FAILED</span>`;
+        const typeBadge = `<span class="badge badge-${receipt.paymentType.toLowerCase()}">${receipt.paymentType}</span>`;
+
+        document.getElementById('receiptBody').innerHTML = `
+            <div class="r-row"><span class="r-label">Payment ID</span>    <span class="r-value" style="font-family:monospace;font-size:0.85rem;">${receipt.paymentId}</span></div>
+            <div class="r-row"><span class="r-label">Order ID</span>      <span class="r-value" style="font-family:monospace;">${receipt.orderId}</span></div>
+            <div class="r-row"><span class="r-label">Payment Method</span><span class="r-value">${typeBadge}</span></div>
+            <div class="r-row"><span class="r-label">Card</span>          <span class="r-value" style="font-family:monospace;">${receipt.maskedCard}</span></div>
+            <div class="r-row"><span class="r-label">Card Holder</span>   <span class="r-value">${receipt.cardHolder}</span></div>
+            <div class="r-row"><span class="r-label">Subtotal</span>      <span class="r-value">$${receipt.subtotal}</span></div>
+            <div class="r-row"><span class="r-label">Transaction Fee</span><span class="r-value">$${receipt.transactionFee}</span></div>
+            <div class="r-row r-total"><span>Total Charged</span>         <span>$${receipt.totalCharged}</span></div>
+            <div class="r-row"><span class="r-label">Status</span>        <span>${badge}</span></div>
+            <div class="r-row"><span class="r-label">Date & Time</span>   <span class="r-value" style="font-size:0.85rem;">${receipt.timestamp}</span></div>`;
+
+        // ---- Action Buttons ----
+        const btns = document.getElementById('actionBtns');
+        if (success) {
+            btns.innerHTML = `
+                <a href="checkout.html" class="btn btn-primary"><i class="fa-solid fa-house"></i> Continue Shopping</a>
+                <button class="btn btn-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Receipt</button>`;
+        } else {
+            btns.innerHTML = `
+                <a href="payment.html" class="btn btn-danger"><i class="fa-solid fa-rotate-left"></i> Try Again</a>
+                <a href="checkout.html" class="btn btn-outline"><i class="fa-solid fa-cart-shopping"></i> Back to Checkout</a>`;
+        }
+
+        // ---- Side Panel (only on success) ----
+        if (success) {
+            document.getElementById('sidePanel').innerHTML = `
+                <div class="receipt-panel" style="margin-bottom:20px;">
+                    <div class="r-header"><i class="fa-solid fa-truck"></i> Delivery Timeline</div>
+                    <div class="r-body">
+                        <div class="timeline">
+                            <div class="tl-item done"><div class="tl-dot"><i class="fa-solid fa-check" style="font-size:.55rem;"></i></div><div class="tl-title">Order Placed</div><div class="tl-sub">Just now — Payment confirmed</div></div>
+                            <div class="tl-item done"><div class="tl-dot"><i class="fa-solid fa-check" style="font-size:.55rem;"></i></div><div class="tl-title">Order Accepted</div><div class="tl-sub">Being processed by our team</div></div>
+                            <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Packed & Ready</div><div class="tl-sub">Est. 30–45 minutes</div></div>
+                            <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Out for Delivery</div><div class="tl-sub">Est. 1–2 hours</div></div>
+                            <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Delivered 🎉</div><div class="tl-sub">At your doorstep</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="receipt-panel">
+                    <div class="r-header" style="background:#455a64;"><i class="fa-solid fa-headset"></i> Need Help?</div>
+                    <div class="r-body" style="text-align:center;padding:20px;">
+                        <i class="fa-solid fa-phone" style="font-size:2rem;color:var(--primary-light);display:block;margin-bottom:10px;"></i>
+                        <div style="font-size:1.1rem;font-weight:700;">1-800-FRESHMART</div>
+                        <div style="color:#aaa;font-size:0.82rem;">Mon–Fri 8AM–8PM</div>
+                    </div>
+                </div>`;
+        }
+
+        document.getElementById('mainContent').style.display = 'flex';
+
+        // Confetti on success
+        if (success) launchConfetti();
+    };
+
+    function launchConfetti() {
+        const colors = ['#2e7d32','#4caf50','#ff6f00','#ffc107','#ffffff'];
+        const style = document.createElement('style');
+        style.textContent = '@keyframes fall{to{top:110vh;opacity:0;transform:rotate(720deg);}}';
+        document.head.appendChild(style);
+
+        for (let i = 0; i < 70; i++) {
+            const c = document.createElement('div');
+            c.style.cssText = `position:fixed;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+                background:${colors[Math.floor(Math.random()*colors.length)]};
+                left:${Math.random()*100}vw;top:-20px;border-radius:2px;
+                animation:fall ${1.5+Math.random()*2}s ease-in ${Math.random()*1.5}s forwards;
+                transform:rotate(${Math.random()*360}deg);z-index:9999;`;
+            document.body.appendChild(c);
+        }
+        setTimeout(() => document.querySelectorAll('[style*="position:fixed"]').forEach(el => el.remove()), 5000);
+    }
+</script>
+</body>
+</html>

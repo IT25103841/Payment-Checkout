@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | FreshMart Grocery</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .order-table { width: 100%; border-collapse: collapse; }
+        .order-table th { background: #e8f5e9; color: var(--primary); padding: 10px 14px; text-align: left; font-size: 0.88rem; }
+        .order-table td { padding: 11px 14px; border-bottom: 1px solid #f0f0f0; font-size: 0.92rem; }
+        .order-table tr:last-child td { border-bottom: none; }
+        .qty-badge { background: #546e7a; color: #fff; border-radius: 12px; padding: 2px 8px; font-size: 0.78rem; }
+        .free-badge { background: #e8f5e9; color: var(--primary); border-radius: 12px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; }
+        .select-control { width: 100%; padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 0.95rem; background: #fff; outline: none; cursor: pointer; }
+        .select-control:focus { border-color: var(--primary-light); }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="#" class="navbar-brand"><i class="fa-solid fa-basket-shopping"></i> FreshMart <span>Grocery</span></a>
+    <div class="navbar-links">
+        <a href="manageCards.html"><i class="fa-solid fa-credit-card"></i> My Cards</a>
+    </div>
+</nav>
+
+<!-- PROGRESS STEPS -->
+<div class="steps">
+    <div class="step done"><div class="step-circle"><i class="fa-solid fa-cart-shopping"></i></div><div class="step-label">Cart</div></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-circle">2</div><div class="step-label">Checkout</div></div>
+    <div class="step-line"></div>
+    <div class="step inactive"><div class="step-circle">3</div><div class="step-label">Payment</div></div>
+    <div class="step-line"></div>
+    <div class="step inactive"><div class="step-circle">4</div><div class="step-label">Confirm</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="container page-content">
+    <div class="row">
+
+        <!-- ORDER SUMMARY -->
+        <div class="col-7">
+            <div class="card" style="margin-bottom:22px;">
+                <div class="card-header"><i class="fa-solid fa-bag-shopping"></i> Order Summary</div>
+                <div class="card-body" style="padding:0;">
+                    <table class="order-table">
+                        <thead>
+                            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+                        </thead>
+                        <tbody id="orderTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Totals -->
+            <div class="totals-box">
+                <div class="totals-row"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+                <div class="totals-row">
+                    <span>Delivery Fee <span id="freeTag" class="free-badge" style="display:none;">FREE</span></span>
+                    <span id="deliveryFee">$4.99</span>
+                </div>
+                <div class="totals-row"><span style="color:#888;">Tax (8%)</span><span id="tax" style="color:#888;">$0.00</span></div>
+                <div class="totals-row total"><span>Total</span><span id="totalAmount">$0.00</span></div>
+            </div>
+        </div>
+
+        <!-- DELIVERY FORM -->
+        <div class="col-5">
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-location-dot"></i> Delivery Information</div>
+                <div class="card-body">
+                    <div id="alertBox"></div>
+
+                    <div class="form-group">
+                        <label class="form-label">Full Name <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" class="form-control" id="fullName" placeholder="e.g. John Smith">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-phone"></i></span>
+                            <input type="tel" class="form-control" id="phone" placeholder="+94 123 456 789">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Street Address <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-house"></i></span>
+                            <input type="text" class="form-control" id="address" placeholder="123 Main Street">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" placeholder="Kandy">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ZIP Code</label>
+                            <input type="text" class="form-control" id="zip" placeholder="123456">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Delivery Slot</label>
+                        <select class="select-control" id="deliverySlot">
+                            <option value="morning">🌅 Morning (8 AM – 12 PM)</option>
+                            <option value="afternoon">☀️ Afternoon (12 PM – 5 PM)</option>
+                            <option value="evening" selected>🌆 Evening (5 PM – 9 PM)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary btn-block btn-lg" onclick="proceedToPayment()">
+                        <i class="fa-solid fa-lock"></i> Proceed to Payment
+                    </button>
+                    <div class="trust-badges" style="margin-top:14px;">
+                        <span><i class="fa-solid fa-shield-halved"></i> SSL Secure</span>
+                        <span><i class="fa-solid fa-truck"></i> Fast Delivery</span>
+                        <span><i class="fa-solid fa-rotate-left"></i> Easy Returns</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:3000/api';
+
+    // Default cart items (in a real system, from cart module)
+    const cartItems = [
+        { name: 'Fresh Apples (1 kg)',     qty: 2, price: 3.99 },
+        { name: 'Whole Milk (1 L)',         qty: 3, price: 1.99 },
+        { name: 'Whole Wheat Bread',        qty: 1, price: 2.49 },
+        { name: 'Chicken Breast (500 g)',   qty: 2, price: 7.99 },
+        { name: 'Orange Juice (1 L)',       qty: 1, price: 4.49 }
+    ];
+
+    // Render order table and totals
+    function renderOrder() {
+        const tbody    = document.getElementById('orderTableBody');
+        let subtotal   = 0;
+
+        tbody.innerHTML = '';
+        cartItems.forEach(item => {
+            const total = item.qty * item.price;
+            subtotal += total;
+            tbody.innerHTML += `
+                <tr>
+                    <td>🛒 ${item.name}</td>
+                    <td><span class="qty-badge">${item.qty}</span></td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td><strong>$${total.toFixed(2)}</strong></td>
+                </tr>`;
+        });
+
+        const delivery = subtotal > 50 ? 0 : 4.99;
+        const tax      = subtotal * 0.08;
+        const total    = subtotal + delivery + tax;
+
+        document.getElementById('subtotal').textContent    = '$' + subtotal.toFixed(2);
+        document.getElementById('deliveryFee').textContent = delivery === 0 ? 'FREE' : '$' + delivery.toFixed(2);
+        document.getElementById('freeTag').style.display   = delivery === 0 ? 'inline' : 'none';
+        document.getElementById('tax').textContent         = '$' + tax.toFixed(2);
+        document.getElementById('totalAmount').textContent = '$' + total.toFixed(2);
+
+        // Save to sessionStorage for payment page
+        sessionStorage.setItem('orderTotal', total.toFixed(2));
+        sessionStorage.setItem('cartItems',  JSON.stringify(cartItems));
+    }
+
+    async function proceedToPayment() {
+        const name    = document.getElementById('fullName').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const alertBox = document.getElementById('alertBox');
+
+        if (!name || !address) {
+            alertBox.innerHTML = `<div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> Please fill in Full Name and Address.</div>`;
+            return;
+        }
+        alertBox.innerHTML = '';
+
+        // Save delivery info
+        sessionStorage.setItem('deliveryName',    name);
+        sessionStorage.setItem('deliveryPhone',   document.getElementById('phone').value.trim());
+        sessionStorage.setItem('deliveryAddress', address);
+        sessionStorage.setItem('deliveryCity',    document.getElementById('city').value.trim());
+        sessionStorage.setItem('deliveryZip',     document.getElementById('zip').value.trim());
+
+        // Get order ID from backend
+        try {
+            const res  = await fetch(`${API}/payments/order-id`);
+            const data = await res.json();
+            sessionStorage.setItem('orderId', data.orderId);
+        } catch {
+            sessionStorage.setItem('orderId', 'ORD-' + Math.random().toString(36).substring(2,8).toUpperCase());
+        }
+
+        window.location.href = 'payment.html';
+    }
+
+    // Load saved delivery info if returning
+    window.onload = function() {
+        renderOrder();
+        if (sessionStorage.getItem('deliveryName'))    document.getElementById('fullName').value = sessionStorage.getItem('deliveryName');
+        if (sessionStorage.getItem('deliveryAddress')) document.getElementById('address').value  = sessionStorage.getItem('deliveryAddress');
+        if (sessionStorage.getItem('deliveryCity'))    document.getElementById('city').value     = sessionStorage.getItem('deliveryCity');
+        if (sessionStorage.getItem('deliveryZip'))     document.getElementById('zip').value      = sessionStorage.getItem('deliveryZip');
+        if (sessionStorage.getItem('deliveryPhone'))   document.getElementById('phone').value    = sessionStorage.getItem('deliveryPhone');
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | FreshMart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-green navbar-expand-lg px-4">
+    <a class="navbar-brand" href="checkout.html"><i class="bi bi-basket3-fill me-2"></i>FreshMart</a>
+    <div class="ms-auto d-flex gap-3">
+        <a href="manageCards.html" class="nav-link"><i class="bi bi-credit-card me-1"></i>My Cards</a>
+        <span class="text-white-50 small align-self-center">Order: <strong class="text-white" id="navOrderId">---</strong></span>
+    </div>
+</nav>
+
+<!-- PROGRESS STEPS -->
+<div class="progress-steps">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-center">
+            <div class="step done"><div class="step-circle"><i class="bi bi-check-lg"></i></div><div class="step-label">Cart</div></div>
+            <div class="step-line done mx-2"></div>
+            <div class="step done"><div class="step-circle"><i class="bi bi-check-lg"></i></div><div class="step-label">Checkout</div></div>
+            <div class="step-line done mx-2"></div>
+            <div class="step active"><div class="step-circle">3</div><div class="step-label">Payment</div></div>
+            <div class="step-line mx-2"></div>
+            <div class="step inactive"><div class="step-circle">4</div><div class="step-label">Confirm</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="container py-4">
+    <div id="alertBox"></div>
+    <div class="row g-4">
+
+        <!-- LEFT: CARD SELECTION -->
+        <div class="col-lg-7">
+
+            <!-- Saved Cards -->
+            <div class="panel">
+                <div class="panel-header"><i class="bi bi-credit-card me-2"></i>Saved Payment Cards</div>
+                <div class="panel-body">
+                    <div id="savedCardsContainer">
+                        <div class="text-center text-muted py-3">
+                            <div class="spinner-border spinner-border-sm text-success me-2"></div>Loading saved cards...
+                        </div>
+                    </div>
+                    <button class="btn w-100 mt-2" onclick="toggleNewCardForm()"
+                        style="border:2px dashed #a5d6a7;border-radius:12px;color:var(--primary);font-weight:600;padding:12px;background:transparent;">
+                        <i class="bi bi-plus-circle me-2"></i>Use a New Card
+                    </button>
+                </div>
+            </div>
+
+            <!-- New Card Form -->
+            <div class="panel" id="newCardPanel" style="display:none;">
+                <div class="panel-header"><i class="bi bi-plus-circle me-2"></i>Enter New Card Details</div>
+                <div class="panel-body">
+
+                    <!-- Live Card Preview -->
+                    <div class="card-preview" id="cardPreview">
+                        <div class="preview-logo" id="previewLogo">💳</div>
+                        <div class="preview-watermark" id="previewWatermark">💳</div>
+                        <div class="card-type-pill" id="previewType">VISA</div>
+                        <div class="preview-number" id="previewNumber">**** &nbsp; **** &nbsp; **** &nbsp; ****</div>
+                        <div class="preview-footer">
+                            <div><small style="opacity:.7">CARD HOLDER</small><br><strong id="previewHolder">YOUR NAME</strong></div>
+                            <div><small style="opacity:.7">EXPIRES</small><br><strong id="previewExpiry">MM/YY</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Card Type -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Card Type <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cardType" id="typeVisa" value="VISA" checked onchange="updatePreview()">
+                                <label class="form-check-label" for="typeVisa"><span class="badge badge-visa card-badge text-white">VISA</span></label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cardType" id="typeMC" value="MASTERCARD" onchange="updatePreview()">
+                                <label class="form-check-label" for="typeMC"><span class="badge badge-mc card-badge text-white">MASTERCARD</span></label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cardType" id="typeAmex" value="AMEX" onchange="updatePreview()">
+                                <label class="form-check-label" for="typeAmex"><span class="badge badge-amex card-badge text-white">AMEX</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Card Holder Name <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="cardHolderName" placeholder="As printed on card" oninput="updatePreview()">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Card Number <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-credit-card"></i></span>
+                            <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this);updatePreview()">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-4">
+                            <label class="form-label fw-semibold">Month</label>
+                            <select class="form-select" id="expMonth" onchange="updatePreview()">
+                                <option value="">MM</option>
+                                <option>01</option><option>02</option><option>03</option><option>04</option>
+                                <option>05</option><option>06</option><option>07</option><option>08</option>
+                                <option>09</option><option>10</option><option>11</option><option>12</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label fw-semibold">Year</label>
+                            <select class="form-select" id="expYear" onchange="updatePreview()">
+                                <option value="">YY</option>
+                                <option>25</option><option>26</option><option>27</option><option>28</option>
+                                <option>29</option><option>30</option><option>31</option><option>32</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label fw-semibold">CVV</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="cvvInput" placeholder="•••" maxlength="4">
+                                <span class="input-group-text" style="cursor:pointer" onclick="toggleCvv()"><i class="bi bi-eye" id="cvvIcon"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="saveCard" checked>
+                        <label class="form-check-label" for="saveCard">
+                            <i class="bi bi-floppy text-success me-1"></i>Save card for future orders
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: ORDER SUMMARY + PAY -->
+        <div class="col-lg-5">
+            <div class="panel">
+                <div class="panel-header"><i class="bi bi-receipt me-2"></i>Order Summary</div>
+                <div class="panel-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Order ID</span>
+                        <span class="fw-semibold" id="summaryOrderId">---</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span id="summarySubtotal">$0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Transaction Fee</span>
+                        <span id="summaryFee" class="text-muted">—</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="total-row">Total</span>
+                        <span class="total-row" id="summaryTotal">$0.00</span>
+                    </div>
+
+                    <!-- Delivery info -->
+                    <div class="bg-light rounded p-3 mb-3" id="deliveryInfo" style="font-size:.85rem;"></div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn-green w-100" id="payBtn" onclick="submitPayment()">
+                            <i class="bi bi-lock-fill me-2"></i>Pay Securely — <span id="payBtnTotal">$0.00</span>
+                        </button>
+                        <a href="checkout.html" class="btn-outline-green text-center w-100">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Checkout
+                        </a>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3 mt-3 text-muted" style="font-size:.75rem;">
+                        <span><i class="bi bi-shield-check text-success me-1"></i>SSL Encrypted</span>
+                        <span><i class="bi bi-lock text-success me-1"></i>Secure Payment</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script>
+    let selectedCardId = null;
+    let usingNewCard   = false;
+    const baseAmount   = parseFloat(sessionStorage.getItem("orderTotal") || "29.99");
+
+    window.onload = async function () {
+        // Show session info
+        const orderId = sessionStorage.getItem("orderId") || "ORD-DEMO";
+        document.getElementById("navOrderId").textContent    = orderId;
+        document.getElementById("summaryOrderId").textContent = orderId;
+        document.getElementById("summarySubtotal").textContent = formatCurrency(sessionStorage.getItem("subtotal") || baseAmount);
+        document.getElementById("summaryTotal").textContent    = formatCurrency(baseAmount);
+        document.getElementById("payBtnTotal").textContent     = formatCurrency(baseAmount);
+
+        // Delivery info
+        const dName = sessionStorage.getItem("deliveryName")    || "";
+        const dAddr = sessionStorage.getItem("deliveryAddress") || "";
+        const dCity = sessionStorage.getItem("deliveryCity")    || "";
+        if (dName) {
+            document.getElementById("deliveryInfo").innerHTML =
+                `<i class="bi bi-geo-alt text-success me-1"></i><strong>Delivering to:</strong><br>${dName}<br>${dAddr}${dCity ? ', ' + dCity : ''}`;
+        }
+
+        // Load saved cards
+        await loadSavedCards();
+    };
+
+    async function loadSavedCards() {
+        try {
+            const cards = await CardAPI.getAll();
+            const container = document.getElementById("savedCardsContainer");
+            if (!cards || cards.length === 0) {
+                container.innerHTML = `<div class="text-center text-muted py-2"><i class="bi bi-credit-card-2-front display-6 d-block mb-2"></i>No saved cards. Use the form below.</div>`;
+                toggleNewCardForm();
+                return;
+            }
+            container.innerHTML = cards.map(card => `
+                <div class="saved-tile d-flex align-items-center gap-3"
+                     id="tile-${card.cardId}"
+                     onclick="selectCard('${card.cardId}', '${card.cardType}', this)">
+                    <input type="radio" name="savedCard" value="${card.cardId}" style="accent-color:var(--primary)">
+                    <div class="card-chip-sm flex-shrink-0"></div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="fw-semibold">${card.maskedCardNumber}</span>
+                            <span class="badge text-white card-badge ${getCardBadgeClass(card.cardType)}">${card.cardType}</span>
+                        </div>
+                        <small class="text-muted"><i class="bi bi-person me-1"></i>${card.cardHolderName} &nbsp;|&nbsp; <i class="bi bi-calendar3 me-1"></i>Exp: ${card.expiryDate}</small>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </div>`).join("");
+
+            // Auto-select first card
+            const firstTile = container.querySelector(".saved-tile");
+            if (firstTile) firstTile.click();
+
+        } catch (e) {
+            document.getElementById("savedCardsContainer").innerHTML =
+                `<div class="alert alert-warning"><i class="bi bi-wifi-off me-1"></i>Cannot connect to backend. Make sure the backend is running on port 8080.</div>`;
+        }
+    }
+
+    function selectCard(cardId, cardType, tile) {
+        document.querySelectorAll(".saved-tile").forEach(t => t.classList.remove("selected"));
+        tile.classList.add("selected");
+        tile.querySelector("input").checked = true;
+        selectedCardId = cardId;
+        usingNewCard   = false;
+        document.getElementById("newCardPanel").style.display = "none";
+        updateFee(cardType);
+    }
+
+    function toggleNewCardForm() {
+        usingNewCard   = true;
+        selectedCardId = null;
+        document.getElementById("newCardPanel").style.display = "block";
+        document.querySelectorAll(".saved-tile").forEach(t => {
+            t.classList.remove("selected");
+            t.querySelector("input").checked = false;
+        });
+        updateFee("VISA");
+        document.getElementById("newCardPanel").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function updateFee(type) {
+        const rates = { VISA: 0.015, MASTERCARD: 0.018, AMEX: 0.025 };
+        const fee   = (baseAmount * (rates[type] || 0.015));
+        const total = baseAmount + fee;
+        document.getElementById("summaryFee").textContent   = formatCurrency(fee);
+        document.getElementById("summaryTotal").textContent = formatCurrency(total);
+        document.getElementById("payBtnTotal").textContent  = formatCurrency(total);
+    }
+
+    function updatePreview() {
+        const type   = document.querySelector("input[name=cardType]:checked")?.value || "VISA";
+        const num    = document.getElementById("cardNumber").value.replace(/\s/g,"");
+        const holder = document.getElementById("cardHolderName").value.toUpperCase() || "YOUR NAME";
+        const month  = document.getElementById("expMonth").value || "MM";
+        const year   = document.getElementById("expYear").value  || "YY";
+        const padded = (num + "****************").substring(0,16);
+        const groups = padded.match(/.{1,4}/g).join("  ");
+
+        document.getElementById("previewNumber").textContent  = groups;
+        document.getElementById("previewHolder").textContent  = holder.substring(0,22);
+        document.getElementById("previewExpiry").textContent  = month + "/" + year;
+        document.getElementById("previewType").textContent    = type;
+
+        const preview = document.getElementById("cardPreview");
+        preview.className = "card-preview";
+        if (type === "MASTERCARD") preview.classList.add("mc");
+        if (type === "AMEX")       preview.classList.add("amex");
+
+        updateFee(type);
+    }
+
+    function fmtCard(input) {
+        let v = input.value.replace(/\D/g,"").substring(0,16);
+        input.value = v.match(/.{1,4}/g)?.join(" ") || v;
+    }
+
+    function toggleCvv() {
+        const inp  = document.getElementById("cvvInput");
+        const icon = document.getElementById("cvvIcon");
+        inp.type   = inp.type === "password" ? "text" : "password";
+        icon.className = inp.type === "password" ? "bi bi-eye" : "bi bi-eye-slash";
+    }
+
+    async function submitPayment() {
+        const btn = document.getElementById("payBtn");
+        btn.disabled   = true;
+        btn.innerHTML  = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+
+        const orderId = sessionStorage.getItem("orderId") || "ORD-DEMO";
+        const amount  = baseAmount;
+        let   payload = { orderId, amount };
+
+        if (usingNewCard) {
+            const name   = document.getElementById("cardHolderName").value.trim();
+            const number = document.getElementById("cardNumber").value.replace(/\s/g,"");
+            const month  = document.getElementById("expMonth").value;
+            const year   = document.getElementById("expYear").value;
+            const cvv    = document.getElementById("cvvInput").value.trim();
+            const type   = document.querySelector("input[name=cardType]:checked")?.value;
+
+            if (!name || !number || !month || !year || !cvv) {
+                showAlert('<i class="bi bi-exclamation-triangle me-1"></i>Please fill in all card details.', "danger");
+                btn.disabled  = false;
+                btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Pay Securely';
+                return;
+            }
+            payload = { ...payload, cardType: type, cardHolderName: name, cardNumber: number, expiryMonth: month, expiryYear: year, cvv, saveCard: document.getElementById("saveCard").checked };
+        } else {
+            if (!selectedCardId) {
+                showAlert('<i class="bi bi-exclamation-triangle me-1"></i>Please select a card.', "warning");
+                btn.disabled  = false;
+                btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Pay Securely';
+                return;
+            }
+            payload.cardId = selectedCardId;
+        }
+
+        try {
+            const result = await PaymentAPI.process(payload);
+            sessionStorage.setItem("paymentResult", JSON.stringify(result));
+            window.location.href = "confirmation.html";
+        } catch (e) {
+            showAlert('<i class="bi bi-x-circle me-1"></i>Payment failed. Check backend connection.', "danger");
+            btn.disabled  = false;
+            btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Pay Securely';
+        }
+    }
+</script>
+</body>
+</html>

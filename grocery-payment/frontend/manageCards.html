@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cards | FreshMart Grocery</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .page-header { background: linear-gradient(135deg,#2e7d32,#43a047); color:#fff; padding:32px 0 26px; margin-bottom:28px; }
+        .page-header h2 { font-size:1.8rem; font-weight:800; margin-bottom:4px; }
+
+        /* Credit card visual */
+        .credit-card-visual {
+            height: 170px; border-radius: 16px; padding: 20px 22px;
+            color:#fff; position:relative; overflow:hidden;
+            box-shadow:0 6px 20px rgba(0,0,0,0.2); transition:transform 0.2s;
+            cursor:default;
+        }
+        .credit-card-visual:hover { transform:translateY(-4px); }
+        .ccv-visa        { background:linear-gradient(135deg,#1a237e,#3949ab); }
+        .ccv-mastercard  { background:linear-gradient(135deg,#b71c1c,#ef5350); }
+        .ccv-amex        { background:linear-gradient(135deg,#006064,#00acc1); }
+        .ccv-chip { width:38px; height:28px; background:linear-gradient(135deg,#f0c040,#c8960c); border-radius:5px; margin-bottom:10px; }
+        .ccv-type { position:absolute; top:16px; right:16px; font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:20px; background:rgba(255,255,255,0.22); }
+        .ccv-number { font-family:monospace; font-size:1rem; letter-spacing:2px; }
+        .ccv-footer { display:flex; justify-content:space-between; margin-top:10px; font-size:0.8rem; opacity:0.88; }
+        .ccv-watermark { position:absolute; right:-15px; bottom:-15px; font-size:7rem; opacity:0.08; }
+        .card-actions { display:flex; gap:8px; margin-top:10px; }
+
+        .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+        .empty-state { text-align:center; padding:40px; color:#bbb; }
+        .empty-state i { font-size:3.5rem; display:block; margin-bottom:12px; }
+
+        .form-panel { background:#fff; border-radius:14px; box-shadow:var(--shadow); overflow:hidden; position:sticky; top:80px; }
+        .form-panel .panel-header { background:var(--primary); color:#fff; padding:14px 20px; font-weight:600; }
+        .form-panel .panel-body { padding:22px; }
+        .card-type-opts { display:flex; gap:12px; flex-wrap:wrap; }
+        .card-type-opts label { cursor:pointer; }
+        .help-text { background:#f5f5f5; border-radius:8px; padding:12px 14px; font-size:0.78rem; color:#666; margin-top:12px; line-height:1.7; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="checkout.html" class="navbar-brand"><i class="fa-solid fa-basket-shopping"></i> FreshMart <span>Grocery</span></a>
+    <div class="navbar-links">
+        <a href="checkout.html"><i class="fa-solid fa-arrow-left"></i> Back to Checkout</a>
+    </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+    <div class="container">
+        <h2><i class="fa-solid fa-credit-card"></i> My Payment Cards</h2>
+        <p style="opacity:0.8;margin:0;">Manage your Visa, MasterCard, and American Express cards</p>
+    </div>
+</div>
+
+<div class="container" style="padding-bottom:48px;">
+    <div id="alertBox" style="margin-bottom:16px;"></div>
+
+    <div class="row" style="align-items:flex-start;">
+
+        <!-- CARD LIST -->
+        <div class="col-8">
+            <div id="cardsGrid" class="cards-grid">
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <p>Loading cards...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADD / EDIT FORM -->
+        <div class="col-4">
+            <div class="form-panel">
+                <div class="panel-header" id="formTitle">
+                    <i class="fa-solid fa-plus-circle"></i> Add New Card
+                </div>
+                <div class="panel-body">
+
+                    <input type="hidden" id="editCardId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Card Type <span class="required">*</span></label>
+                        <div class="card-type-opts">
+                            <label><input type="radio" name="fCardType" value="VISA" checked> <span class="badge badge-visa">VISA</span></label>
+                            <label><input type="radio" name="fCardType" value="MASTERCARD"> <span class="badge badge-mastercard">MASTERCARD</span></label>
+                            <label><input type="radio" name="fCardType" value="AMEX"> <span class="badge badge-amex">AMEX</span></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Card Holder Name <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" class="form-control" id="fHolderName" placeholder="As printed on card">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Card Number <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-credit-card"></i></span>
+                            <input type="text" class="form-control" id="fCardNumber" placeholder="16-digit number" maxlength="19" oninput="fmtNum(this)">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Month</label>
+                            <select class="form-control" id="fExpMonth">
+                                <option value="">MM</option>
+                                <option>01</option><option>02</option><option>03</option><option>04</option>
+                                <option>05</option><option>06</option><option>07</option><option>08</option>
+                                <option>09</option><option>10</option><option>11</option><option>12</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Year</label>
+                            <select class="form-control" id="fExpYear">
+                                <option value="">YY</option>
+                                <option>25</option><option>26</option><option>27</option>
+                                <option>28</option><option>29</option><option>30</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CVV <span class="required">*</span></label>
+                        <input type="password" class="form-control" id="fCvv" placeholder="3 or 4 digits" maxlength="4">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <button class="btn btn-primary btn-block" id="submitBtn" onclick="submitCard()">
+                            <i class="fa-solid fa-plus-circle"></i> Add Card
+                        </button>
+                        <button class="btn btn-outline btn-block" id="cancelBtn" onclick="cancelEdit()" style="display:none;">
+                            <i class="fa-solid fa-x"></i> Cancel Edit
+                        </button>
+                    </div>
+
+                    <div class="help-text">
+                        🔵 <strong>Visa</strong> — starts with 4, 16 digits<br>
+                        🔴 <strong>MasterCard</strong> — starts with 51–55, 16 digits<br>
+                        🟦 <strong>Amex</strong> — starts with 34/37, 15 digits, 4-digit CVV
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:3000/api';
+
+    // ---- LOAD ALL CARDS ----
+    async function loadCards() {
+        const grid = document.getElementById('cardsGrid');
+        try {
+            const res   = await fetch(`${API}/cards`);
+            const data  = await res.json();
+            const cards = data.cards;
+
+            if (!cards || cards.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fa-solid fa-credit-card-blank"></i><p>No saved cards yet.<br>Add your first card!</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = '';
+            cards.forEach(card => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <div class="credit-card-visual ccv-${card.cardType.toLowerCase()}">
+                        <span class="ccv-type">${card.cardType}</span>
+                        <div class="ccv-watermark"><i class="fa-solid fa-credit-card"></i></div>
+                        <div class="ccv-chip"></div>
+                        <div class="ccv-number">${card.maskedNumber}</div>
+                        <div class="ccv-footer">
+                            <div><small style="opacity:.7">HOLDER</small><br><strong>${card.cardHolderName}</strong></div>
+                            <div><small style="opacity:.7">EXPIRES</small><br><strong>${card.expiryDate}</strong></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-outline" style="padding:7px 16px;font-size:0.82rem;" onclick='editCard(${JSON.stringify(card)})'>
+                            <i class="fa-solid fa-pencil"></i> Edit
+                        </button>
+                        <button class="btn btn-danger" style="padding:7px 16px;font-size:0.82rem;" onclick="deleteCard('${card.cardId}', '${card.maskedNumber}')">
+                            <i class="fa-solid fa-trash"></i> Remove
+                        </button>
+                        <span style="margin-left:auto;font-size:0.73rem;color:#aaa;align-self:center;">ID:${card.cardId}</span>
+                    </div>`;
+                grid.appendChild(div);
+            });
+        } catch {
+            grid.innerHTML = `<div class="alert alert-error" style="grid-column:1/-1;"><i class="fa-solid fa-triangle-exclamation"></i> Cannot connect to backend. Please start the server.</div>`;
+        }
+    }
+
+    // ---- ADD / UPDATE ----
+    async function submitCard() {
+        const editId = document.getElementById('editCardId').value;
+        const cardData = {
+            cardType:       document.querySelector('input[name=fCardType]:checked')?.value,
+            cardHolderName: document.getElementById('fHolderName').value.trim(),
+            cardNumber:     document.getElementById('fCardNumber').value.replace(/\s/g,''),
+            expiryMonth:    document.getElementById('fExpMonth').value,
+            expiryYear:     document.getElementById('fExpYear').value,
+            cvv:            document.getElementById('fCvv').value.trim()
+        };
+
+        if (!cardData.cardHolderName || !cardData.cardNumber || !cardData.expiryMonth || !cardData.expiryYear || !cardData.cvv) {
+            showAlert('error', 'Please fill in all fields.');
+            return;
+        }
+
+        try {
+            let res, data;
+            if (editId) {
+                res  = await fetch(`${API}/cards/${editId}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cardData) });
+            } else {
+                res  = await fetch(`${API}/cards`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cardData) });
+            }
+            data = await res.json();
+            showAlert(data.success ? 'success' : 'error', data.message);
+            if (data.success) { cancelEdit(); loadCards(); }
+        } catch {
+            showAlert('error', 'Cannot connect to backend.');
+        }
+    }
+
+    // ---- DELETE ----
+    async function deleteCard(cardId, maskedNum) {
+        if (!confirm(`Remove card ${maskedNum}?`)) return;
+        try {
+            const res  = await fetch(`${API}/cards/${cardId}`, { method: 'DELETE' });
+            const data = await res.json();
+            showAlert(data.success ? 'success' : 'error', data.message);
+            if (data.success) loadCards();
+        } catch {
+            showAlert('error', 'Cannot connect to backend.');
+        }
+    }
+
+    // ---- EDIT ----
+    function editCard(card) {
+        document.getElementById('editCardId').value = card.cardId;
+        document.getElementById('fHolderName').value = card.cardHolderName;
+        document.getElementById('fExpMonth').value   = card.expiryMonth;
+        document.getElementById('fExpYear').value    = card.expiryYear;
+        document.querySelector(`input[name=fCardType][value="${card.cardType}"]`).checked = true;
+        document.getElementById('fFormTitle');
+        document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-pencil"></i> Edit Card`;
+        document.getElementById('submitBtn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Update Card`;
+        document.getElementById('cancelBtn').style.display = 'block';
+        document.querySelector('.form-panel').scrollIntoView({ behavior:'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('editCardId').value = '';
+        document.getElementById('fHolderName').value = '';
+        document.getElementById('fCardNumber').value = '';
+        document.getElementById('fExpMonth').value   = '';
+        document.getElementById('fExpYear').value    = '';
+        document.getElementById('fCvv').value        = '';
+        document.querySelector('input[name=fCardType][value="VISA"]').checked = true;
+        document.getElementById('formTitle').innerHTML   = `<i class="fa-solid fa-plus-circle"></i> Add New Card`;
+        document.getElementById('submitBtn').innerHTML   = `<i class="fa-solid fa-plus-circle"></i> Add Card`;
+        document.getElementById('cancelBtn').style.display = 'none';
+    }
+
+    function showAlert(type, msg) {
+        const box = document.getElementById('alertBox');
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-circle-exclamation';
+        box.innerHTML = `<div class="alert alert-${type}"><i class="fa-solid ${icon}"></i> ${msg}</div>`;
+        setTimeout(() => box.innerHTML = '', 4000);
+    }
+
+    function fmtNum(input) {
+        let v = input.value.replace(/\D/g,'').substring(0,16);
+        input.value = v.match(/.{1,4}/g)?.join(' ') || v;
+    }
+
+    window.onload = loadCards;
+</script>
+</body>
+</html>

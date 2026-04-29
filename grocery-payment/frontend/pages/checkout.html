@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | FreshMart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-green navbar-expand-lg px-4">
+    <a class="navbar-brand" href="checkout.html">
+        <i class="bi bi-basket3-fill me-2"></i>FreshMart
+    </a>
+    <div class="ms-auto d-flex gap-3">
+        <a href="manageCards.html" class="nav-link"><i class="bi bi-credit-card me-1"></i>My Cards</a>
+        <span class="text-white-50 small align-self-center">Order: <strong class="text-white" id="navOrderId">---</strong></span>
+    </div>
+</nav>
+
+<!-- PROGRESS STEPS -->
+<div class="progress-steps">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-center">
+            <div class="step done"><div class="step-circle"><i class="bi bi-cart-check"></i></div><div class="step-label">Cart</div></div>
+            <div class="step-line done mx-2"></div>
+            <div class="step active"><div class="step-circle">2</div><div class="step-label">Checkout</div></div>
+            <div class="step-line mx-2"></div>
+            <div class="step inactive"><div class="step-circle">3</div><div class="step-label">Payment</div></div>
+            <div class="step-line mx-2"></div>
+            <div class="step inactive"><div class="step-circle">4</div><div class="step-label">Confirm</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="container py-4">
+    <div id="alertBox"></div>
+    <div class="row g-4">
+
+        <!-- ORDER SUMMARY -->
+        <div class="col-lg-7">
+            <div class="panel">
+                <div class="panel-header"><i class="bi bi-bag-check me-2"></i>Order Summary</div>
+                <div class="panel-body p-0">
+                    <table class="table mb-0" id="orderTable">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Item</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end pe-4">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderItems"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Totals -->
+            <div class="totals-box">
+                <div class="row mb-2"><div class="col">Subtotal</div><div class="col text-end" id="subtotalDisplay">$0.00</div></div>
+                <div class="row mb-2">
+                    <div class="col">Delivery Fee <span id="freeTag" class="badge bg-success ms-1 d-none" style="font-size:.7rem;">FREE</span></div>
+                    <div class="col text-end" id="deliveryDisplay">$4.99</div>
+                </div>
+                <div class="row mb-2"><div class="col text-muted">Tax (8%)</div><div class="col text-end text-muted" id="taxDisplay">$0.00</div></div>
+                <div class="row border-top border-success pt-2 mt-1">
+                    <div class="col total-row">Total</div>
+                    <div class="col text-end total-row" id="totalDisplay">$0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DELIVERY FORM -->
+        <div class="col-lg-5">
+            <div class="panel">
+                <div class="panel-header"><i class="bi bi-geo-alt me-2"></i>Delivery Information</div>
+                <div class="panel-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="fullName" placeholder="Krishan" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input type="tel" class="form-control" id="phone" placeholder="+94 123 456 789">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Street Address <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-house"></i></span>
+                            <input type="text" class="form-control" id="address" placeholder="123, Main Street" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-8">
+                            <label class="form-label fw-semibold">City</label>
+                            <input type="text" class="form-control" id="city" placeholder="Kandy">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label fw-semibold">ZIP</label>
+                            <input type="text" class="form-control" id="zipCode" placeholder="123456">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Delivery Slot</label>
+                        <select class="form-select" id="deliverySlot">
+                            <option value="morning">🌅 Morning (8AM – 12PM)</option>
+                            <option value="afternoon">☀️ Afternoon (12PM – 5PM)</option>
+                            <option value="evening" selected>🌆 Evening (5PM – 9PM)</option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn-green w-100" onclick="proceedToPayment()">
+                            <i class="bi bi-lock me-2"></i>Proceed to Payment — <span id="btnTotal">$0.00</span>
+                        </button>
+                        <a href="#" class="btn-outline-green text-center w-100">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- Trust badges -->
+            <div class="d-flex justify-content-center gap-4 text-muted" style="font-size:.8rem;">
+                <span><i class="bi bi-shield-lock text-success me-1"></i>SSL Secured</span>
+                <span><i class="bi bi-truck text-success me-1"></i>Fast Delivery</span>
+                <span><i class="bi bi-arrow-repeat text-success me-1"></i>Easy Returns</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script>
+    // Sample cart items (in a real app these come from the Cart module)
+    const cartItems = [
+        { name: "Fresh Apples (1 kg)",    qty: 2, price: 3.99 },
+        { name: "Whole Milk (1 L)",        qty: 3, price: 1.99 },
+        { name: "Whole Wheat Bread",       qty: 1, price: 2.49 },
+        { name: "Chicken Breast (500 g)",  qty: 2, price: 7.99 },
+        { name: "Orange Juice (1 L)",      qty: 1, price: 4.49 }
+    ];
+
+    // Load order on page start
+    window.onload = async function () {
+        renderOrderItems();
+        calculateTotals();
+        // Generate order ID from backend
+        try {
+            const res = await PaymentAPI.newOrderId();
+            sessionStorage.setItem("orderId", res.orderId);
+            document.getElementById("navOrderId").textContent = res.orderId;
+        } catch {
+            const fallback = "ORD-" + Math.random().toString(36).substring(2,8).toUpperCase();
+            sessionStorage.setItem("orderId", fallback);
+            document.getElementById("navOrderId").textContent = fallback;
+        }
+    };
+
+    function renderOrderItems() {
+        const tbody = document.getElementById("orderItems");
+        tbody.innerHTML = cartItems.map(item => `
+            <tr>
+                <td class="ps-4"><span class="me-2">🛒</span>${item.name}</td>
+                <td class="text-center"><span class="badge bg-secondary rounded-pill">${item.qty}</span></td>
+                <td class="text-end">$${item.price.toFixed(2)}</td>
+                <td class="text-end pe-4 fw-semibold">$${(item.qty * item.price).toFixed(2)}</td>
+            </tr>`).join("");
+    }
+
+    function calculateTotals() {
+        const subtotal    = cartItems.reduce((s, i) => s + i.qty * i.price, 0);
+        const deliveryFee = subtotal > 50 ? 0 : 4.99;
+        const tax         = subtotal * 0.08;
+        const total       = subtotal + deliveryFee + tax;
+
+        document.getElementById("subtotalDisplay").textContent = formatCurrency(subtotal);
+        document.getElementById("taxDisplay").textContent      = formatCurrency(tax);
+        document.getElementById("totalDisplay").textContent    = formatCurrency(total);
+        document.getElementById("btnTotal").textContent        = formatCurrency(total);
+
+        if (deliveryFee === 0) {
+            document.getElementById("deliveryDisplay").textContent = "FREE";
+            document.getElementById("deliveryDisplay").classList.add("text-success","fw-bold");
+            document.getElementById("freeTag").classList.remove("d-none");
+        } else {
+            document.getElementById("deliveryDisplay").textContent = formatCurrency(deliveryFee);
+        }
+
+        // Save totals to session for payment page
+        sessionStorage.setItem("cartItems",   JSON.stringify(cartItems));
+        sessionStorage.setItem("subtotal",    subtotal.toFixed(2));
+        sessionStorage.setItem("deliveryFee", deliveryFee.toFixed(2));
+        sessionStorage.setItem("tax",         tax.toFixed(2));
+        sessionStorage.setItem("orderTotal",  total.toFixed(2));
+    }
+
+    function proceedToPayment() {
+        const name    = document.getElementById("fullName").value.trim();
+        const address = document.getElementById("address").value.trim();
+        if (!name || !address) {
+            showAlert('<i class="bi bi-exclamation-triangle me-1"></i> Please fill in Name and Address.', "warning");
+            return;
+        }
+        // Save delivery info
+        sessionStorage.setItem("deliveryName",    name);
+        sessionStorage.setItem("deliveryPhone",   document.getElementById("phone").value.trim());
+        sessionStorage.setItem("deliveryAddress", address);
+        sessionStorage.setItem("deliveryCity",    document.getElementById("city").value.trim());
+        sessionStorage.setItem("deliveryZip",     document.getElementById("zipCode").value.trim());
+        sessionStorage.setItem("deliverySlot",    document.getElementById("deliverySlot").value);
+
+        window.location.href = "payment.html";
+    }
+</script>
+</body>
+</html>

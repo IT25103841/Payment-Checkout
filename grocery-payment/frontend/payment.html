@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | FreshMart Grocery</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Saved Card Tile */
+        .saved-card-tile {
+            border: 2px solid #e0e0e0; border-radius: 12px; padding: 14px 16px;
+            cursor: pointer; transition: all 0.2s; background: #fff; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .saved-card-tile:hover  { border-color: var(--primary-light); background: #f1f8f1; }
+        .saved-card-tile.active { border-color: var(--primary); background: #e8f5e9; }
+        .chip { width: 36px; height: 26px; background: linear-gradient(135deg,#f0c040,#c8960c); border-radius: 5px; flex-shrink: 0; }
+        .card-info { flex: 1; }
+        .card-number { font-family: monospace; font-weight: 700; font-size: 0.95rem; }
+        .card-sub { font-size: 0.82rem; color: #777; margin-top: 3px; }
+
+        /* New Card Form */
+        .new-card-section { display: none; }
+        .new-card-section.show { display: block; }
+
+        /* Virtual Card Preview */
+        .card-preview {
+            height: 190px; border-radius: 18px; padding: 22px 24px;
+            background: linear-gradient(135deg,#1b5e20,#4caf50);
+            color: #fff; position: relative; overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.22); margin-bottom: 22px;
+        }
+        .card-preview.mastercard { background: linear-gradient(135deg,#880e4f,#e91e63); }
+        .card-preview.amex       { background: linear-gradient(135deg,#01579b,#0288d1); }
+        .card-preview .preview-chip { width: 40px; height: 30px; background: linear-gradient(135deg,#f0c040,#c8960c); border-radius: 6px; margin-bottom: 14px; }
+        .card-preview .preview-number { font-size: 1.2rem; letter-spacing: 4px; font-family: monospace; }
+        .card-preview .preview-bottom { display: flex; justify-content: space-between; margin-top: 14px; font-size: 0.82rem; opacity: 0.88; }
+        .card-preview .preview-type { position: absolute; top: 18px; right: 20px; font-size: 1.5rem; }
+        .card-preview .watermark { position: absolute; right: -20px; bottom: -20px; font-size: 8rem; opacity: 0.07; }
+
+        /* Summary box */
+        .summary-panel { background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+        .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.92rem; }
+        .summary-total { font-size: 1.2rem; font-weight: 700; color: var(--primary); border-top: 2px dashed #a5d6a7; padding-top: 10px; margin-top: 6px; }
+        .delivery-info-box { background: #f1f8f1; border-radius: 10px; padding: 12px 16px; font-size: 0.86rem; margin-bottom: 16px; }
+
+        /* Radio card type */
+        .card-type-options { display: flex; gap: 16px; flex-wrap: wrap; }
+        .card-type-options label { cursor: pointer; }
+        .cvv-wrap { position: relative; }
+        .cvv-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #999; background: none; border: none; font-size: 1rem; }
+
+        .btn-add-new {
+            width: 100%; border: 2px dashed #a5d6a7; background: transparent;
+            color: var(--primary); padding: 12px; border-radius: 12px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.92rem;
+        }
+        .btn-add-new:hover { background: #e8f5e9; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="checkout.html" class="navbar-brand"><i class="fa-solid fa-basket-shopping"></i> FreshMart <span>Grocery</span></a>
+    <div class="navbar-links">
+        <a href="manageCards.html"><i class="fa-solid fa-credit-card"></i> My Cards</a>
+    </div>
+</nav>
+
+<!-- STEPS -->
+<div class="steps">
+    <div class="step done"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Cart</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Checkout</div></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-circle">3</div><div class="step-label">Payment</div></div>
+    <div class="step-line"></div>
+    <div class="step inactive"><div class="step-circle">4</div><div class="step-label">Confirm</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="container page-content">
+    <div class="row">
+
+        <!-- LEFT: CARD SELECTION -->
+        <div class="col-7">
+            <div class="card" style="margin-bottom:22px;">
+                <div class="card-header"><i class="fa-solid fa-credit-card"></i> Saved Payment Cards</div>
+                <div class="card-body">
+                    <div id="savedCardsContainer">
+                        <div style="text-align:center;padding:20px;color:#aaa;">
+                            <i class="fa-solid fa-spinner fa-spin"></i> Loading cards...
+                        </div>
+                    </div>
+                    <button class="btn-add-new" onclick="toggleNewCard()">
+                        <i class="fa-solid fa-plus-circle"></i> Use a New Card
+                    </button>
+                </div>
+            </div>
+
+            <!-- New Card Form -->
+            <div class="card new-card-section" id="newCardSection">
+                <div class="card-header"><i class="fa-solid fa-plus"></i> Enter New Card Details</div>
+                <div class="card-body">
+
+                    <!-- Virtual Preview -->
+                    <div class="card-preview" id="cardPreview">
+                        <div class="preview-type" id="previewType">💳</div>
+                        <div class="watermark" id="previewWatermark">💳</div>
+                        <div class="preview-chip"></div>
+                        <div class="preview-number" id="previewNumber">**** &nbsp; **** &nbsp; **** &nbsp; ****</div>
+                        <div class="preview-bottom">
+                            <div><small style="opacity:.7">CARD HOLDER</small><br><span id="previewHolder">YOUR NAME</span></div>
+                            <div><small style="opacity:.7">EXPIRES</small><br><span id="previewExpiry">MM/YY</span></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Card Type <span class="required">*</span></label>
+                        <div class="card-type-options">
+                            <label><input type="radio" name="cardType" value="VISA" checked onchange="updatePreview()"> <span class="badge badge-visa">VISA</span></label>
+                            <label><input type="radio" name="cardType" value="MASTERCARD" onchange="updatePreview()"> <span class="badge badge-mastercard">MASTERCARD</span></label>
+                            <label><input type="radio" name="cardType" value="AMEX" onchange="updatePreview()"> <span class="badge badge-amex">AMEX</span></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Card Holder Name <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" class="form-control" id="holderName" placeholder="As printed on card" oninput="updatePreview()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Card Number <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-credit-card"></i></span>
+                            <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatNumber(this); updatePreview()">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Month</label>
+                            <select class="form-control" id="expMonth" onchange="updatePreview()">
+                                <option value="">MM</option>
+                                <option value="01">01</option><option value="02">02</option><option value="03">03</option>
+                                <option value="04">04</option><option value="05">05</option><option value="06">06</option>
+                                <option value="07">07</option><option value="08">08</option><option value="09">09</option>
+                                <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Year</label>
+                            <select class="form-control" id="expYear" onchange="updatePreview()">
+                                <option value="">YY</option>
+                                <option value="25">25</option><option value="26">26</option><option value="27">27</option>
+                                <option value="28">28</option><option value="29">29</option><option value="30">30</option>
+                                <option value="31">31</option><option value="32">32</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <div class="cvv-wrap">
+                                <input type="password" class="form-control" id="cvv" placeholder="•••" maxlength="4">
+                                <button class="cvv-toggle" onclick="toggleCvv()"><i class="fa-solid fa-eye" id="cvvIcon"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
+                        <input type="checkbox" id="saveCard" checked>
+                        <i class="fa-solid fa-floppy-disk" style="color:var(--primary-light);"></i> Save this card for future orders
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: SUMMARY + PAY -->
+        <div class="col-5">
+            <div class="summary-panel">
+                <h6 style="font-weight:700;color:var(--primary);margin-bottom:14px;"><i class="fa-solid fa-bag-shopping"></i> Order Summary</h6>
+                <div class="summary-row"><span style="color:#888;">Order ID</span><span id="displayOrderId" style="font-family:monospace;font-weight:600;font-size:0.85rem;"></span></div>
+                <div class="summary-row"><span style="color:#888;">Subtotal</span><span id="displaySubtotal">$0.00</span></div>
+                <div class="summary-row"><span style="color:#888;">Transaction Fee</span><span id="displayFee">--</span></div>
+                <div class="summary-row summary-total"><span>Total</span><span id="displayTotal">$0.00</span></div>
+            </div>
+
+            <div class="delivery-info-box" id="deliveryInfoBox" style="display:none;">
+                <strong style="color:var(--primary);"><i class="fa-solid fa-location-dot"></i> Delivering to:</strong><br>
+                <span id="dName"></span><br>
+                <span id="dAddress" style="color:#666;font-size:0.83rem;"></span>
+            </div>
+
+            <div id="alertBox"></div>
+
+            <button class="btn btn-primary btn-block btn-lg" id="payBtn" onclick="processPayment()">
+                <i class="fa-solid fa-lock"></i> Pay Securely
+            </button>
+            <a href="checkout.html" class="btn btn-outline btn-block" style="margin-top:10px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Checkout
+            </a>
+
+            <div class="trust-badges">
+                <span><i class="fa-solid fa-shield-halved"></i> SSL Encrypted</span>
+                <span><i class="fa-solid fa-lock"></i> Secure</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:3000/api';
+    let selectedCardId = null;
+    let usingNewCard   = false;
+    const baseAmount   = parseFloat(sessionStorage.getItem('orderTotal')) || 29.99;
+    const orderId      = sessionStorage.getItem('orderId') || 'ORD-000001';
+
+    // ---- Load page data ----
+    window.onload = async function() {
+        document.getElementById('displayOrderId').textContent = orderId;
+        document.getElementById('displaySubtotal').textContent = '$' + baseAmount.toFixed(2);
+        document.getElementById('displayTotal').textContent    = '$' + baseAmount.toFixed(2);
+        document.getElementById('payBtn').textContent = '';
+        document.getElementById('payBtn').innerHTML = `<i class="fa-solid fa-lock"></i> Pay Securely — $${baseAmount.toFixed(2)}`;
+
+        // Delivery info
+        const dName    = sessionStorage.getItem('deliveryName');
+        const dAddress = sessionStorage.getItem('deliveryAddress');
+        const dCity    = sessionStorage.getItem('deliveryCity');
+        if (dName) {
+            document.getElementById('deliveryInfoBox').style.display = 'block';
+            document.getElementById('dName').textContent    = dName;
+            document.getElementById('dAddress').textContent = (dAddress || '') + (dCity ? ', ' + dCity : '');
+        }
+
+        await loadSavedCards();
+    };
+
+    // ---- Load saved cards from backend ----
+    async function loadSavedCards() {
+        const container = document.getElementById('savedCardsContainer');
+        try {
+            const res   = await fetch(`${API}/cards`);
+            const data  = await res.json();
+            const cards = data.cards;
+
+            if (!cards || cards.length === 0) {
+                container.innerHTML = `<p style="text-align:center;color:#aaa;padding:16px;">No saved cards. Use the form below.</p>`;
+                toggleNewCard();
+                return;
+            }
+
+            container.innerHTML = '';
+            cards.forEach((card, i) => {
+                const tile = document.createElement('div');
+                tile.className = 'saved-card-tile' + (i === 0 ? ' active' : '');
+                tile.setAttribute('data-id', card.cardId);
+                tile.innerHTML = `
+                    <input type="radio" name="savedCard" value="${card.cardId}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--primary);">
+                    <div class="chip"></div>
+                    <div class="card-info">
+                        <div class="card-number">${card.maskedNumber} <span class="badge badge-${card.cardType.toLowerCase()}">${card.cardType}</span></div>
+                        <div class="card-sub"><i class="fa-solid fa-user"></i> ${card.cardHolderName} &nbsp;|&nbsp; <i class="fa-solid fa-calendar"></i> Exp: ${card.expiryDate}</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="color:#ccc;"></i>`;
+                tile.onclick = () => selectCard(card.cardId, card.cardType, tile);
+                container.appendChild(tile);
+            });
+
+            // Auto-select first card
+            if (cards.length > 0) selectCard(cards[0].cardId, cards[0].cardType, container.querySelector('.saved-card-tile'));
+
+        } catch (e) {
+            container.innerHTML = `<div class="alert alert-error"><i class="fa-solid fa-triangle-exclamation"></i> Backend not running. Start the server first.</div>`;
+        }
+    }
+
+    function selectCard(cardId, cardType, tile) {
+        document.querySelectorAll('.saved-card-tile').forEach(t => t.classList.remove('active'));
+        tile.classList.add('active');
+        tile.querySelector('input[type=radio]').checked = true;
+        selectedCardId = cardId;
+        usingNewCard   = false;
+        document.getElementById('newCardSection').classList.remove('show');
+        updateFee(cardType);
+    }
+
+    function toggleNewCard() {
+        usingNewCard   = true;
+        selectedCardId = null;
+        document.getElementById('newCardSection').classList.add('show');
+        document.querySelectorAll('.saved-card-tile').forEach(t => { t.classList.remove('active'); t.querySelector('input[type=radio]').checked = false; });
+        updateFee('VISA');
+    }
+
+    function updateFee(cardType) {
+        const rates = { VISA: 0.015, MASTERCARD: 0.018, AMEX: 0.025 };
+        const rate  = rates[cardType] || 0.015;
+        const fee   = (baseAmount * rate).toFixed(2);
+        const total = (baseAmount + parseFloat(fee)).toFixed(2);
+        document.getElementById('displayFee').textContent   = '$' + fee;
+        document.getElementById('displayTotal').textContent = '$' + total;
+        document.getElementById('payBtn').innerHTML = `<i class="fa-solid fa-lock"></i> Pay Securely — $${total}`;
+    }
+
+    function updatePreview() {
+        const type   = document.querySelector('input[name=cardType]:checked')?.value || 'VISA';
+        const name   = document.getElementById('holderName').value.toUpperCase() || 'CARD HOLDER';
+        const num    = document.getElementById('cardNumber').value.replace(/\s/g,'').padEnd(16,'*');
+        const mon    = document.getElementById('expMonth').value || 'MM';
+        const yr     = document.getElementById('expYear').value  || 'YY';
+
+        const disp = (num.match(/.{1,4}/g)||[]).join('  ');
+        document.getElementById('previewNumber').textContent  = disp;
+        document.getElementById('previewHolder').textContent  = name.substring(0,22);
+        document.getElementById('previewExpiry').textContent  = mon + '/' + yr;
+
+        const preview = document.getElementById('cardPreview');
+        preview.className = 'card-preview';
+        const icons = { VISA:'💳', MASTERCARD:'🔴', AMEX:'🔵' };
+        if (type === 'MASTERCARD') preview.classList.add('mastercard');
+        if (type === 'AMEX')       preview.classList.add('amex');
+        document.getElementById('previewType').textContent      = icons[type]||'💳';
+        document.getElementById('previewWatermark').textContent = icons[type]||'💳';
+        updateFee(type);
+    }
+
+    function formatNumber(input) {
+        let v = input.value.replace(/\D/g,'').substring(0,16);
+        input.value = v.match(/.{1,4}/g)?.join(' ') || v;
+    }
+
+    function toggleCvv() {
+        const inp  = document.getElementById('cvv');
+        const icon = document.getElementById('cvvIcon');
+        inp.type   = inp.type === 'password' ? 'text' : 'password';
+        icon.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    }
+
+    async function processPayment() {
+        const alertBox = document.getElementById('alertBox');
+        alertBox.innerHTML = '';
+
+        let payload = { orderId, amount: baseAmount };
+
+        if (usingNewCard) {
+            const type = document.querySelector('input[name=cardType]:checked')?.value;
+            const name = document.getElementById('holderName').value.trim();
+            const num  = document.getElementById('cardNumber').value.trim();
+            const mon  = document.getElementById('expMonth').value;
+            const yr   = document.getElementById('expYear').value;
+            const cvv  = document.getElementById('cvv').value.trim();
+
+            if (!name || !num || !mon || !yr || !cvv) {
+                alertBox.innerHTML = `<div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> Please fill in all card details.</div>`;
+                return;
+            }
+
+            payload.cardData = {
+                cardType: type, cardHolderName: name, cardNumber: num.replace(/\s/g,''),
+                expiryMonth: mon, expiryYear: yr, cvv,
+                saveCard: document.getElementById('saveCard').checked
+            };
+        } else {
+            if (!selectedCardId) {
+                alertBox.innerHTML = `<div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> Please select a card.</div>`;
+                return;
+            }
+            payload.cardId = selectedCardId;
+        }
+
+        // Show loading
+        const payBtn = document.getElementById('payBtn');
+        payBtn.disabled = true;
+        payBtn.innerHTML = `<span class="spinner"></span> Processing...`;
+
+        try {
+            const res  = await fetch(`${API}/payments/process`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            // Save receipt to session and go to confirmation
+            sessionStorage.setItem('receipt', JSON.stringify(data));
+            window.location.href = 'confirmation.html';
+
+        } catch (e) {
+            payBtn.disabled = false;
+            payBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Pay Securely`;
+            alertBox.innerHTML = `<div class="alert alert-error"><i class="fa-solid fa-triangle-exclamation"></i> Cannot connect to server. Is the backend running?</div>`;
+        }
+    }
+</script>
+</body>
+</html>

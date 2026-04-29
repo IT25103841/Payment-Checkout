@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | FreshMart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-green navbar-expand-lg px-4">
+    <a class="navbar-brand" href="checkout.html"><i class="bi bi-basket3-fill me-2"></i>FreshMart</a>
+</nav>
+
+<!-- PROGRESS STEPS (all done) -->
+<div class="progress-steps">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-center">
+            <div class="step done"><div class="step-circle"><i class="bi bi-check-lg"></i></div><div class="step-label">Cart</div></div>
+            <div class="step-line done mx-2"></div>
+            <div class="step done"><div class="step-circle"><i class="bi bi-check-lg"></i></div><div class="step-label">Checkout</div></div>
+            <div class="step-line done mx-2"></div>
+            <div class="step done"><div class="step-circle"><i class="bi bi-check-lg"></i></div><div class="step-label">Payment</div></div>
+            <div class="step-line done mx-2"></div>
+            <div class="step done"><div class="step-circle"><i class="bi bi-check-lg"></i></div><div class="step-label">Confirmed</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- HERO (filled by JS) -->
+<div id="hero"></div>
+
+<!-- MAIN -->
+<div class="container py-4">
+    <div class="row g-4 justify-content-center">
+
+        <!-- RECEIPT -->
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-header"><i class="bi bi-receipt me-2"></i>Payment Receipt</div>
+                <div class="panel-body" id="receiptBody">
+                    <div class="text-center py-4"><div class="spinner-border text-success"></div></div>
+                </div>
+            </div>
+            <div class="d-flex gap-3 no-print" id="actionButtons"></div>
+        </div>
+
+        <!-- DELIVERY TIMELINE (success only) -->
+        <div class="col-lg-4" id="sidePanel"></div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script>
+    window.onload = function () {
+        const raw = sessionStorage.getItem("paymentResult");
+        if (!raw) { window.location.href = "checkout.html"; return; }
+
+        const r       = JSON.parse(raw);
+        const success = r.success && r.status === "SUCCESS";
+
+        // ---- Hero ----
+        const heroColor = success
+            ? "background:linear-gradient(135deg,#2e7d32,#43a047)"
+            : "background:linear-gradient(135deg,#b71c1c,#ef5350)";
+        const heroIcon  = success ? "bi-check-lg" : "bi-x-lg";
+        const heroTitle = success ? "Payment Successful! 🎉" : "Payment Failed";
+        const heroSub   = success
+            ? "Thank you! Your groceries are being prepared."
+            : "We could not process your payment. Please try again.";
+
+        document.getElementById("hero").innerHTML = `
+            <div style="${heroColor};color:#fff;text-align:center;padding:44px 20px;">
+                <div class="check-circle" style="width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:2rem;">
+                    <i class="bi ${heroIcon}"></i>
+                </div>
+                <h2 style="font-weight:800;">${heroTitle}</h2>
+                <p style="opacity:.85;">${heroSub}</p>
+                <div style="background:rgba(255,255,255,.2);border-radius:30px;display:inline-block;padding:6px 24px;font-family:monospace;font-size:1.1rem;letter-spacing:2px;">${r.orderId}</div>
+            </div>`;
+
+        // ---- Receipt ----
+        const typeBadge = { VISA: "badge-visa", MASTERCARD: "badge-mc", AMEX: "badge-amex" };
+        document.getElementById("receiptBody").innerHTML = `
+            <div class="receipt-row"><span class="receipt-label">Payment ID</span><span class="receipt-value" style="font-family:monospace;font-size:.85rem;">${r.paymentId}</span></div>
+            <div class="receipt-row"><span class="receipt-label">Order ID</span><span class="receipt-value" style="font-family:monospace;">${r.orderId}</span></div>
+            <div class="receipt-row">
+                <span class="receipt-label">Payment Method</span>
+                <span><span class="badge text-white card-badge ${typeBadge[r.paymentType] || 'bg-secondary'}">${r.paymentType}</span></span>
+            </div>
+            <div class="receipt-row"><span class="receipt-label">Card</span><span class="receipt-value" style="font-family:monospace;">${r.maskedCard}</span></div>
+            <div class="receipt-row"><span class="receipt-label">Card Holder</span><span class="receipt-value">${r.cardHolderName}</span></div>
+            <div class="receipt-row"><span class="receipt-label">Subtotal</span><span class="receipt-value">${formatCurrency(r.amount)}</span></div>
+            <div class="receipt-row"><span class="receipt-label">Transaction Fee</span><span class="receipt-value">${formatCurrency(r.transactionFee)}</span></div>
+            <div class="receipt-row">
+                <span class="receipt-label receipt-total">Total Charged</span>
+                <span class="receipt-value receipt-total">${formatCurrency(r.totalCharged)}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Status</span>
+                <span class="${success ? 'status-success' : 'status-failed'}">
+                    <i class="bi ${success ? 'bi-check-circle-fill' : 'bi-x-circle-fill'} me-1"></i>${r.status}
+                </span>
+            </div>
+            <div class="receipt-row"><span class="receipt-label">Date &amp; Time</span><span class="receipt-value">${r.timestamp}</span></div>`;
+
+        // ---- Action Buttons ----
+        document.getElementById("actionButtons").innerHTML = success ? `
+            <a href="checkout.html" class="btn-green flex-grow-1 text-center"><i class="bi bi-house me-2"></i>Continue Shopping</a>
+            <button class="btn-outline-green flex-grow-1" onclick="window.print()"><i class="bi bi-printer me-2"></i>Print Receipt</button>` : `
+            <a href="payment.html" class="btn-green flex-grow-1 text-center" style="background:#c62828;"><i class="bi bi-arrow-repeat me-2"></i>Try Again</a>
+            <a href="checkout.html" class="btn-outline-green flex-grow-1 text-center"><i class="bi bi-cart me-1"></i>Back to Checkout</a>`;
+
+        // ---- Delivery Timeline (success only) ----
+        if (success) {
+            document.getElementById("sidePanel").innerHTML = `
+                <div class="panel">
+                    <div class="panel-header"><i class="bi bi-truck me-2"></i>Delivery Timeline</div>
+                    <div class="panel-body">
+                        <div class="timeline">
+                            <div class="tl-item done"><div class="tl-dot"><i class="bi bi-check"></i></div><strong>Order Placed</strong><div class="text-muted" style="font-size:.82rem;">Just now — Payment confirmed</div></div>
+                            <div class="tl-item done"><div class="tl-dot"><i class="bi bi-check"></i></div><strong>Order Accepted</strong><div class="text-muted" style="font-size:.82rem;">Being processed by our team</div></div>
+                            <div class="tl-item"><div class="tl-dot"></div><strong>Packed &amp; Ready</strong><div class="text-muted" style="font-size:.82rem;">Est. 30–45 minutes</div></div>
+                            <div class="tl-item"><div class="tl-dot"></div><strong>Out for Delivery</strong><div class="text-muted" style="font-size:.82rem;">Est. 1–2 hours</div></div>
+                            <div class="tl-item"><div class="tl-dot"></div><strong>Delivered 🎉</strong><div class="text-muted" style="font-size:.82rem;">At your doorstep</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header" style="background:#455a64;"><i class="bi bi-headset me-2"></i>Need Help?</div>
+                    <div class="panel-body text-center py-3">
+                        <i class="bi bi-telephone-fill text-success display-6 mb-2 d-block"></i>
+                        <h5 class="fw-bold">1-800-FRESHMART</h5>
+                        <p class="text-muted small">Mon–Fri 8AM–8PM</p>
+                        <a href="mailto:support@freshmart.com" class="btn btn-sm btn-outline-success rounded-pill"><i class="bi bi-envelope me-1"></i>Email Support</a>
+                    </div>
+                </div>`;
+
+            // Confetti
+            const colors = ["#2e7d32","#4caf50","#ff6f00","#ffc107","#ffffff"];
+            for (let i = 0; i < 80; i++) {
+                const c = document.createElement("div");
+                c.style.cssText = `position:fixed;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[Math.floor(Math.random()*5)]};left:${Math.random()*100}vw;top:-20px;border-radius:2px;animation:fall ${1.5+Math.random()*2}s ease-in forwards;animation-delay:${Math.random()*1.5}s;z-index:9999;`;
+                document.body.appendChild(c);
+            }
+            const s = document.createElement("style");
+            s.textContent = "@keyframes fall{to{top:110vh;opacity:0;transform:rotate(720deg)}}";
+            document.head.appendChild(s);
+            setTimeout(() => document.querySelectorAll("[style*='position:fixed']").forEach(e => e.remove()), 5000);
+        }
+
+        // Clear session
+        sessionStorage.removeItem("paymentResult");
+        sessionStorage.removeItem("cartItems");
+        sessionStorage.removeItem("orderId");
+    };
+</script>
+</body>
+</html>
